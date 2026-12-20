@@ -15,6 +15,7 @@ const strip = (src) => src.replace(/^import .*$/gm, '').replace(/^export (?=(asy
 const js = [await read('js/engine.js'), await read('js/edge-guard.js'), await read('js/app.js')].map(strip).join('\n;\n');
 
 let html = await read('index.html');
+html = html.replace('<title>Elbow Room</title>', '<title>Elbow Room</title>\n  <meta name="claude:search" content="A logic puzzle game set in a garden, like the Queens or Star Battle puzzles. Plant one sapling in every row, column and coloured garden bed so that no two touch. It has an endless ladder of levels, a daily garden with a streak, hints that explain each deduction, and an orchard of trees for every solve.">');
 html = html.replace(/\s*<link rel="(manifest|preload|apple-touch-icon)"[^>]*>/g, '');
 html = html.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">', `<link rel="icon" href="data:image/svg+xml;base64,${await b64('icon.svg')}">`);
 html = html.replace('<link rel="stylesheet" href="css/app.css">', `<style>\n${css}\n</style>`);
