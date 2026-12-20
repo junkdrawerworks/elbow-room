@@ -1,0 +1,9 @@
+{
+  "name": "elbow-room",
+  "private": true,
+  "type": "module",
+  "description": "One sapling per row, column and bed, and none of them touching.",
+  "scripts": {
+    "test": "node --test test/engine.test.mjs && node test/e2e.mjs"
+  }
+}
