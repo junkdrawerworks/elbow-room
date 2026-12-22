@@ -14,12 +14,14 @@ const framed = (() => { try { return window.top !== window; } catch { return tru
 const blank = () => ({ v: 1, level: 1, settings: { auto: false, clock: true }, trees: [], games: {}, best: {}, seen: false, practice: { n: 7, d: 'medium', key: null } });
 let save;
 try { save = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch { save = blank(); }
-// December 2026: the ladder became a fixed set of mined gardens. Half-done ladder gardens from before belong to other
-// boards, so they go; the level reached and the orchard stay.
+// December 2026: the ladder became a fixed set of mined gardens (300, then 1,000). Half-done ladder gardens from before
+// belong to other boards, so they go. The orchard stays, and a player on the 300 set keeps their place: their level
+// moves to the same point of difficulty in the longer ladder.
 function migrate() {
-  if (save.ladder === 2) return;
+  if (save.ladder === 3) return;
   for (const k of Object.keys(save.games)) if (k[0] === 'L' && !save.games[k].done) delete save.games[k];
-  save.ladder = 2;
+  if (save.ladder === 2) save.level = save.level <= 300 ? 1 + Math.round((save.level - 1) * LADDER.length / 300) : LADDER.length + save.level - 300;
+  save.ladder = 3;
 }
 migrate();
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch { /* storage full or blocked */ } };
@@ -127,7 +129,7 @@ function render() {
 function status() {
   $('#title').textContent = S.title;
   const bits = [`${P.n}×${P.n}`, LABEL[S.d]];
-  if (S.of) bits.push(`${key.slice(1)} of ${S.of}`);
+  if (S.of) bits.push(`${key.slice(1)} of ${S.of.toLocaleString("en-US")}`);
   if (S.kind === 'D') bits.unshift(new Date(S.date + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }));
   $('#sub').textContent = bits.join(' · ');
   clockText();

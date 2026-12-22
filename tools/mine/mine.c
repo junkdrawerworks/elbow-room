@@ -224,11 +224,14 @@ static int solve_trace(Step *tr, int *ntr) {
 int main(int argc, char **argv) {
   long start = argc > 1 ? atol(argv[1]) : 0, count = argc > 2 ? atol(argv[2]) : 1000;
   static const int SZ[20] = { 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10 };
+  // "big" runs lean on 9x9 and 10x10, where the hardest gardens turn up
+  static const int BIG[20] = { 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10 };
+  const int *sz = argc > 3 && !strcmp(argv[3], "big") ? BIG : SZ;
   Step tr[400]; int ntr;
   long made = 0;
   for (long id = start; made < count; id++) {
     rs = 0x5eed0000ULL + (uint64_t)id * 0x632BE59BD9B4E019ULL; rnd64();
-    n = SZ[rndi(20)]; N = n * n;
+    n = sz[rndi(20)]; N = n * n;
     if (!make()) continue;
     build_units();
     if (!solve_trace(tr, &ntr)) { made++; printf("{\"id\":%ld,\"n\":%d,\"solved\":false}\n", id, n); continue; }

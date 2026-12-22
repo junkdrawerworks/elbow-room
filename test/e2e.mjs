@@ -106,7 +106,7 @@ async function plantAnswer() {
 await plantAnswer();
 await page.waitForSelector('#win:not([hidden])', { timeout: 4000 });
 assert.equal(await page.locator('#board .cell[data-v="tree"]').count(), await page.evaluate(() => __elbow.n()));
-assert.match(await page.textContent('#sub'), /1 of 300/);
+assert.match(await page.textContent('#sub'), /1 of [\d,]{3,}/);
 assert.match(await page.textContent('#win-text'), /1 hint/);
 await page.click('#win-next');
 assert.equal(await page.textContent('#title'), 'Level 2');

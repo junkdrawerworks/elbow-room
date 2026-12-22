@@ -37,7 +37,7 @@ test('difficulty matches the hardest step needed', () => {
 test('rng is stable', () => { const r = rng('a'); assert.equal(typeof r(), 'number'); assert.equal(rng('a')(), rng('a')()); });
 
 test('every ladder garden has one answer, and the hint solver can finish it', () => {
-  assert.equal(LADDER.length, 300);
+  assert.ok(LADDER.length >= 300);
   const seen = new Set();
   for (let L = 1; L <= LADDER.length; L++) {
     const p = ladderPuzzle(L);

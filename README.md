@@ -16,9 +16,9 @@ by reasoning, so you never need to guess.
 
 - **Tap a square** once to mark it empty, twice to plant a sapling, three times to clear it. Drag to mark a run of
   squares empty. Saplings that break a rule turn red.
-- **The ladder** is 300 hand-picked gardens, easiest first: the most satisfying of 100,000 that were generated and
+- **The ladder** is 1,000 hand-picked gardens, easiest first: the most satisfying of 300,000 that were generated and
   solved step by step (see `tools/mine`). Each one is labelled by the hardest kind of thinking it needs: Tricky,
-  Tough or Thorny. After level 300 the ladder keeps going with freshly generated gardens.
+  Tough or Thorny. After level 1,000 the ladder keeps going with freshly generated gardens.
 - **Today's garden** is the same for everyone on a given day: 7×7 early in the week, up to 10×10 on Sunday. Solve one
   each day to keep a streak.
 - **Hints teach.** A hint shows the next thing you can work out and explains why, for example "the blue bed only has
@@ -59,7 +59,7 @@ GitHub Pages serves it from `main`, `/ (root)`, at its own address (the `CNAME` 
 
 - `index.html`, `css/app.css`: the page.
 - `js/engine.js`: generation, the uniqueness check and the step-by-step solver behind the hints.
-- `js/ladder.js`: the 300 ladder gardens.
+- `js/ladder.js`: the 1,000 ladder gardens.
 - `tools/mine/`: the C miner and the scoring that picked them.
 - `js/app.js`: the board, the ladder, the daily garden, the orchard and saves.
 - `js/edge-guard.js`: keeps Android's back swipe from ending a drag near the screen's edge.

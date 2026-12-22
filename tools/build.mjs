@@ -12,7 +12,7 @@ css = css.replace(/url\(\.\.\/fonts\/([\w-]+)\.woff2\)/g, (m, f) => `url(__FONT_
 for (const f of ['figtree', 'fraunces']) css = css.replace(`url(__FONT_${f}__)`, `url(data:font/woff2;base64,${await b64(`fonts/${f}.woff2`)})`);
 
 const strip = (src) => src.replace(/^import .*$/gm, '').replace(/^export (?=(async )?function|const|let|class)/gm, '');
-const js = [await read('js/engine.js'), await read('js/edge-guard.js'), await read('js/app.js')].map(strip).join('\n;\n');
+const js = [await read('js/engine.js'), await read('js/edge-guard.js'), await read('js/ladder.js'), await read('js/app.js')].map(strip).join('\n;\n');
 
 let html = await read('index.html');
 html = html.replace('<title>Elbow Room</title>', '<title>Elbow Room</title>\n  <meta name="claude:search" content="A logic puzzle game set in a garden, like the Queens or Star Battle puzzles. Plant one sapling in every row, column and coloured garden bed so that no two touch. It has an endless ladder of levels, a daily garden with a streak, hints that explain each deduction, and an orchard of trees for every solve.">');

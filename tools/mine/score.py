@@ -62,7 +62,8 @@ def satisfaction(f):
 
 
 def main():
-    out, files = sys.argv[1], sys.argv[2:]
+    out, files = sys.argv[1], [f for f in sys.argv[2:] if not f.startswith('--')]
+    opts = dict(a[2:].split('=') for a in sys.argv[2:] if a.startswith('--'))
     seen, rows, unsolved, total = set(), [], 0, 0
     for fn in files:
         for line in open(fn):
@@ -81,7 +82,7 @@ def main():
     # quality gate, then pick the most satisfying in each band of difficulty so the ladder climbs evenly
     good = [(p, f) for p, f in rows if f['tiny'] <= 2 and f['maxshare'] <= 0.36 and f['bottlenecks'] >= 1 and f['grind'] <= 5 and f['sat'] >= 6]
     good.sort(key=lambda r: r[1]['diff'])
-    KEEP, BANDS = 300, 15
+    KEEP, BANDS = int(opts.get('keep', 300)), int(opts.get('bands', 15))
     chosen = []
     # bands by difficulty quantile, but over a log scale so the hard end is not crowded out
     lo, hi = math.log(good[0][1]['diff']), math.log(good[-1][1]['diff'])
@@ -93,9 +94,11 @@ def main():
         chosen += take
         if band:
             print(f'band {b:2d} diff {edges[b]:6.1f}-{edges[b+1]:6.1f}: {len(band):6d} gardens, kept {len(take)}, sat {take[-1][1]["sat"]:.1f}-{take[0][1]["sat"]:.1f}, sizes {dict(collections.Counter(r[1]["n"] for r in take))}')
-    # fill any shortfall from the hard end (rare boards) with the next most satisfying
+    # rare bands leave a shortfall: fill it from the hardest of the rest that are still very satisfying
     if len(chosen) < KEEP:
-        rest = sorted((r for r in good if r not in chosen), key=lambda r: -r[1]['sat'])
+        ids = {id(r) for r in chosen}
+        rest = sorted((r for r in good if id(r) not in ids and r[1]['sat'] >= 14), key=lambda r: -r[1]['diff'])
+        print('shortfall filled with', KEEP - len(chosen), 'from difficulty', round(rest[KEEP - len(chosen) - 1][1]['diff'], 1), 'up')
         chosen += rest[:KEEP - len(chosen)]
     chosen.sort(key=lambda r: r[1]['diff'])
     pack = [dict(id=p['id'], n=p['n'], beds=p['beds'], sol=p['sol'], diff=round(f['diff'], 1), sat=round(f['sat'], 1),
