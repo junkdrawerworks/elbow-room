@@ -35,7 +35,7 @@ async function open(viewport, deviceScaleFactor) {
       const day = (k) => { const d = new Date(); d.setDate(d.getDate() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const trees = [];
       for (let L = 1; L <= 23; L++) { const n = L <= 6 ? 5 : L <= 12 ? 6 : 7; trees.push({ k: 'L' + L, n, h: (L * 7) % 5 === 0 ? 1 : 0, t: 40 + L * 9, d: 'medium', at: day(30 - L), kind: 'L' }); if (L % 3 === 0 && L > 9) trees.push({ k: 'D' + day(Math.floor((23 - L) / 3) + 1), n: 8, h: L === 12 ? 2 : 0, t: 300, d: 'medium', at: day(1), kind: 'D' }); }
-      localStorage.setItem('elbow-room.v1', JSON.stringify({ v: 1, level: 24, seen: true, settings: { auto: true, clock: true }, trees, games: { L24: { st: null, t: 96, h: 0, done: false } }, best: { 5: 31, 6: 74, 7: 133, 8: 288 }, practice: { n: 7, d: 'medium', key: null } }));
+      localStorage.setItem('elbow-room.v1', JSON.stringify({ v: 1, level: 120, seen: true, settings: { auto: true, clock: true }, trees, games: { L120: { st: null, t: 96, h: 0, done: false } }, best: { 5: 31, 6: 74, 7: 133, 8: 288 }, practice: { n: 7, d: 'medium', key: null } }));
     }
   }, SEED);
   await page.goto(base);
@@ -56,7 +56,7 @@ async function open(viewport, deviceScaleFactor) {
   await page.click('#hint-btn');
   await page.screenshot({ path: join(root, 'docs/phone-play.png') });
   await page.click('#hint-close');
-  await plant([0, 2, 3, 5, 6].filter(y => true));
+  await plant([...Array(await page.evaluate(() => __elbow.n())).keys()].filter(y => y !== 1 && y !== 4));
   await page.waitForSelector('#win:not([hidden])');
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(root, 'docs/phone-win.png') });

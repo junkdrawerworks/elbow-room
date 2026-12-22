@@ -8,7 +8,7 @@ gcc -O3 -march=native -o mine mine.c
 python3 score.py ladder-pack.json a.jsonl b.jsonl
 ```
 
-Then rebuild `js/ladder.js` from `ladder-pack.json` (the snippet is in the commit that added it).
+Then `python3 to_ladder.py` writes `js/ladder.js` from `ladder-pack.json`.
 
 **`mine.c`** generates gardens the same way `js/engine.js` does, keeps the ones with exactly one answer, and solves
 each like a person: at every point it applies the easiest kind of deduction available and counts how many of that kind
