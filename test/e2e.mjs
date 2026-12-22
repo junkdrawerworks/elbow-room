@@ -85,9 +85,10 @@ assert.equal(await page.locator('#board .cell[data-v="sap"]').count(), 0);
 
 // Dragging marks several squares empty; Undo takes the whole drag back.
 const box = async (i) => { const b = await (await cells())[i].boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-const [ax, ay] = await box(20), [bx, by] = await box(24);
+const N0 = await page.evaluate(() => __elbow.n());
+const [ax, ay] = await box(3 * N0), [bx, by] = await box(4 * N0 - 1);
 await page.mouse.move(ax, ay); await page.mouse.down(); await page.mouse.move(bx, by, { steps: 8 }); await page.mouse.up();
-assert.equal(await page.locator('#board .cell[data-v="x"]').count(), 5, 'the drag did not mark a row');
+assert.equal(await page.locator('#board .cell[data-v="x"]').count(), N0, 'the drag did not mark a row');
 await page.click('#undo-btn');
 assert.equal(await page.locator('#board .cell[data-v="x"]').count(), 0, 'undo did not take the drag back');
 
@@ -104,7 +105,8 @@ async function plantAnswer() {
 }
 await plantAnswer();
 await page.waitForSelector('#win:not([hidden])', { timeout: 4000 });
-assert.equal(await page.locator('#board .cell[data-v="tree"]').count(), 5);
+assert.equal(await page.locator('#board .cell[data-v="tree"]').count(), await page.evaluate(() => __elbow.n()));
+assert.match(await page.textContent('#sub'), /1 of 300/);
 assert.match(await page.textContent('#win-text'), /1 hint/);
 await page.click('#win-next');
 assert.equal(await page.textContent('#title'), 'Level 2');

@@ -16,8 +16,9 @@ by reasoning, so you never need to guess.
 
 - **Tap a square** once to mark it empty, twice to plant a sapling, three times to clear it. Drag to mark a run of
   squares empty. Saplings that break a rule turn red.
-- **The ladder** starts at 5×5 and climbs to 10×10, and it never runs out. Each level is a garden of its own,
-  Gentle, Tricky or Tough.
+- **The ladder** is 300 hand-picked gardens, easiest first: the most satisfying of 100,000 that were generated and
+  solved step by step (see `tools/mine`). Each one is labelled by the hardest kind of thinking it needs: Tricky,
+  Tough or Thorny. After level 300 the ladder keeps going with freshly generated gardens.
 - **Today's garden** is the same for everyone on a given day: 7×7 early in the week, up to 10×10 on Sunday. Solve one
   each day to keep a streak.
 - **Hints teach.** A hint shows the next thing you can work out and explains why, for example "the blue bed only has
@@ -32,9 +33,10 @@ by reasoning, so you never need to guess.
   solver that there's only one answer. When there's more than one, it trims the cells the other answer needs.
 - **A step-by-step solver rates each garden** and writes the hints. Its steps run from easiest to hardest: the last
   square left in a row, column or bed; a bed that fits in a single row or column; a square that would leave some row,
-  column or bed with nowhere to go; and a group of beds that fit into the same number of rows. Gentle gardens need only
-  the first two, Tricky ones need the third, and Tough ones need the fourth. A garden is used only if the solver can
-  finish it.
+  column or bed with nowhere to go; a group of beds that fit into the same number of rows; and, for Thorny gardens,
+  supposing a sapling somewhere and following a short chain of easy steps until something runs out of room. Gentle
+  gardens need only the first two, Tricky ones need the third, Tough ones the fourth, and Thorny ones the fifth. A garden
+  is used only if the solver can finish it.
 - **Seeded,** so level 24 and today's garden come out the same on every device.
 - **Saves stay in this browser** (localStorage). The menu can save a backup file and load it on another device. Works
   offline once opened.
@@ -57,6 +59,8 @@ GitHub Pages serves it from `main`, `/ (root)`, at its own address (the `CNAME` 
 
 - `index.html`, `css/app.css`: the page.
 - `js/engine.js`: generation, the uniqueness check and the step-by-step solver behind the hints.
+- `js/ladder.js`: the 300 ladder gardens.
+- `tools/mine/`: the C miner and the scoring that picked them.
 - `js/app.js`: the board, the ladder, the daily garden, the orchard and saves.
 - `js/edge-guard.js`: keeps Android's back swipe from ending a drag near the screen's edge.
 - `sw.js`: the offline copy.

@@ -1,16 +1,27 @@
 import { generate, nextStep, settle, shadow } from './engine.js';
 import { guardEdges } from './edge-guard.js';
+import { LADDER, ladderPuzzle } from './ladder.js';
 
 const $ = (s) => document.querySelector(s);
 const STORE = 'elbow-room.v1';
 const COLORS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'tan', 'grey'];
 const DIFF = { easy: 'Gentle', medium: 'Tricky', hard: 'Tough' };
+const LABEL = { ...DIFF, expert: 'Thorny' };
+const HARDEST = { single: 'easy', confined: 'easy', crowd: 'easy', block: 'medium', group2: 'hard', group3: 'hard', group4: 'hard', trial: 'expert' };
 const framed = (() => { try { return window.top !== window; } catch { return true; } })();
 
 // ---------- saves ----------
 const blank = () => ({ v: 1, level: 1, settings: { auto: false, clock: true }, trees: [], games: {}, best: {}, seen: false, practice: { n: 7, d: 'medium', key: null } });
 let save;
 try { save = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE) || 'null') || {}); } catch { save = blank(); }
+// December 2026: the ladder became a fixed set of mined gardens. Half-done ladder gardens from before belong to other
+// boards, so they go; the level reached and the orchard stay.
+function migrate() {
+  if (save.ladder === 2) return;
+  for (const k of Object.keys(save.games)) if (k[0] === 'L' && !save.games[k].done) delete save.games[k];
+  save.ladder = 2;
+}
+migrate();
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch { /* storage full or blocked */ } };
 
 // ---------- which garden is which ----------
@@ -19,16 +30,20 @@ const DAILY = [[10, 'hard'], [7, 'medium'], [7, 'hard'], [8, 'medium'], [8, 'har
 const TIERS = [[3, 5, ['easy']], [6, 5, ['medium']], [12, 6, ['easy', 'medium']], [20, 7, ['easy', 'medium', 'medium']], [30, 7, ['medium', 'hard']], [42, 8, ['easy', 'medium', 'hard']], [56, 9, ['medium', 'medium', 'hard']]];
 export function ladderSpec(L) {
   for (const [upTo, n, mix] of TIERS) if (L <= upTo) return [n, mix[L % mix.length]];
-  return [[8, 9, 10][L % 3], ['easy', 'medium', 'hard', 'hard'][L % 4]];
+  return [[8, 9, 10][L % 3], ['medium', 'hard', 'hard'][L % 3]];
 }
 function spec(key) {
-  if (key[0] === 'L') { const L = +key.slice(1); const [n, d] = ladderSpec(L); return { n, d, seed: `ladder-${L}`, title: `Level ${L}`, kind: 'L' }; }
+  if (key[0] === 'L') {
+    const L = +key.slice(1), c = ladderPuzzle(L);
+    if (c) return { n: c.n, d: HARDEST[c.hardest], title: `Level ${L}`, kind: 'L', curated: c, of: LADDER.length };
+    const [n, d] = ladderSpec(L); return { n, d, seed: `ladder-${L}`, title: `Level ${L}`, kind: 'L' };
+  }
   if (key[0] === 'D') { const date = key.slice(1); const [y, m, dd] = date.split('-').map(Number); const wd = new Date(y, m - 1, dd).getDay(); const [n, d] = DAILY[wd]; return { n, d, seed: `daily-${date}`, title: 'Today’s garden', kind: 'D', date }; }
   const [, n, d, seed] = key.split(':'); return { n: +n, d, seed, title: 'Practice', kind: 'P' };
 }
 const cache = new Map();
 function puzzleFor(key) {
-  if (!cache.has(key)) { const s = spec(key); cache.set(key, generate(s.n, s.seed, s.d)); }
+  if (!cache.has(key)) { const s = spec(key); cache.set(key, s.curated || generate(s.n, s.seed, s.d)); }
   return cache.get(key);
 }
 
@@ -111,7 +126,8 @@ function render() {
 
 function status() {
   $('#title').textContent = S.title;
-  const bits = [`${P.n}×${P.n}`, DIFF[S.d]];
+  const bits = [`${P.n}×${P.n}`, LABEL[S.d]];
+  if (S.of) bits.push(`${key.slice(1)} of ${S.of}`);
   if (S.kind === 'D') bits.unshift(new Date(S.date + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }));
   $('#sub').textContent = bits.join(' · ');
   clockText();
@@ -366,7 +382,7 @@ $('#import-file').onchange = async (e) => {
     const data = JSON.parse(await file.text());
     if (data?.v !== 1 || !Array.isArray(data.trees)) throw new Error('not ours');
     if (!confirm(`Replace this browser's progress with the backup (${data.trees.length} trees, level ${data.level})?`)) return;
-    save = Object.assign(blank(), data); persist(); $('#sheet').hidden = true; toast('Backup loaded'); setTab('ladder');
+    save = Object.assign(blank(), data); migrate(); persist(); $('#sheet').hidden = true; toast('Backup loaded'); setTab('ladder');
   } catch { toast('That file isn’t an Elbow Room backup'); }
   e.target.value = '';
 };

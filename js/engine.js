@@ -109,7 +109,7 @@ function repair(n, beds, sol, alt, r) {
 // State: Int8Array(n*n), 0 unknown, 1 ruled out, 2 sapling.
 // Each step returns { kind, place:[cells], clear:[cells], focus:[cells], text } or null.
 
-export const TECH = { single: 1, confined: 2, block: 3, group: 4 };
+export const TECH = { single: 1, confined: 2, block: 3, group: 4, trial: 5 };
 
 export function units(n, beds) {
   const rows = [], cols = [], bedsU = Array.from({ length: n }, () => []);
@@ -147,7 +147,7 @@ export function settle(n, beds, st) {
   return changed;
 }
 
-export function nextStep(p, st, names, maxTech = 4) {
+export function nextStep(p, st, names, maxTech = 5) {
   const { n, beds } = p, U = units(n, beds);
   const bn = (b) => names(b);
   const all = [
@@ -214,10 +214,11 @@ export function nextStep(p, st, names, maxTech = 4) {
   const groups = [['bed', 'row'], ['bed', 'col'], ['row', 'bed'], ['col', 'bed']];
   const lineOf = (type, i) => type === 'row' ? (i / n) | 0 : type === 'col' ? i % n : beds[i];
   const unitOf = (type, k) => all[(type === 'row' ? 0 : type === 'col' ? n : 2 * n) + k];
-  for (const [A, B] of groups) {
+  for (let k = 2; k <= 4; k++) for (const [A, B] of groups) {
     const As = all.filter(u => u.type === A && !done(u.cells));
     const spans = As.map(u => ({ u, s: new Set(open(u.cells).map(i => lineOf(B, i))) }));
-    for (let k = 2; k <= Math.min(4, As.length - 1); k++) {
+    if (k > As.length - 1) continue;
+    {
       const pick = [];
       const tryCombo = (start) => {
         if (pick.length === k) {
@@ -242,6 +243,27 @@ export function nextStep(p, st, names, maxTech = 4) {
       if (r) return r;
     }
   }
+  if (maxTech < 5) return null;
+
+  // 5. try it and see: a sapling here forces easy steps that leave some row, column or bed with nowhere to go
+  let best = null;
+  for (let i = 0; i < n * n; i++) {
+    if (st[i] !== 0) continue;
+    const t = Int8Array.from(st); t[i] = 2; settle(n, beds, t);
+    for (let steps = 1; steps <= 12; steps++) {
+      const starved = all.find(u => !u.cells.some(j => t[j] === 2) && !u.cells.some(j => t[j] === 0));
+      if (starved) { if (!best || steps < best.steps) best = { i, steps, starved }; break; }
+      const s2 = nextStep(p, t, names, 2);
+      if (!s2 || s2.kind === 'stuck') break;
+      applyStep(p, t, s2);
+    }
+    if (best && best.steps === 1) break;
+  }
+  if (best) {
+    const { i, steps, starved } = best;
+    const chain = steps === 1 ? 'That alone would rule out' : `That would force ${steps - 1} more easy step${steps > 2 ? 's' : ''} and rule out`;
+    return { kind: 'trial', tech: 5, place: [], clear: [i], focus: [i, ...starved.cells], text: `Suppose a sapling went here. ${chain} every square in ${starved.label}, which still needs one. So this square stays empty.` };
+  }
   return null;
 }
 
@@ -251,9 +273,9 @@ export function applyStep(p, st, step) {
 }
 
 // Solve with logic alone; returns { solved, hardest, steps }
-export function logicSolve(p, maxTech = 4) {
+export function logicSolve(p, maxTech = 5) {
   const st = new Int8Array(p.n * p.n);
-  let hardest = 0, steps = 0, tally = [0, 0, 0, 0, 0];
+  let hardest = 0, steps = 0, tally = [0, 0, 0, 0, 0, 0];
   for (;;) {
     const s = nextStep(p, st, (b) => String(b), maxTech);
     if (!s || s.kind === 'stuck') break;
@@ -266,7 +288,7 @@ export function logicSolve(p, maxTech = 4) {
 // target: 'easy' (tech<=2), 'medium' (needs 3), 'hard' (needs 4)
 export function generate(n, seed, target = 'medium') {
   const r = rng(`${n}:${seed}:${target}`);
-  const want = { easy: [1, 2], medium: [3, 3], hard: [4, 4] }[target];
+  const want = { easy: [1, 2], medium: [3, 3], hard: [4, 5] }[target];
   let best = null;
   for (let attempt = 0; attempt < 400; attempt++) {
     const sol = placement(n, r);

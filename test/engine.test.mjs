@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generate, solveAll, logicSolve, rng } from '../js/engine.js';
+import { LADDER, ladderPuzzle } from '../js/ladder.js';
 
 const valid = (p) => {
   const { n, beds, solution } = p, bedsSeen = new Set(), cols = new Set(solution);
@@ -30,7 +31,20 @@ test('the same seed makes the same garden', () => {
 test('difficulty matches the hardest step needed', () => {
   assert.ok(generate(7, 'x', 'easy').hardest <= 2);
   assert.equal(generate(7, 'x', 'medium').hardest, 3);
-  assert.equal(generate(7, 'x', 'hard').hardest, 4);
+  assert.ok(generate(7, 'x', 'hard').hardest >= 4);
 });
 
 test('rng is stable', () => { const r = rng('a'); assert.equal(typeof r(), 'number'); assert.equal(rng('a')(), rng('a')()); });
+
+test('every ladder garden has one answer, and the hint solver can finish it', () => {
+  assert.equal(LADDER.length, 300);
+  const seen = new Set();
+  for (let L = 1; L <= LADDER.length; L++) {
+    const p = ladderPuzzle(L);
+    assert.ok(!seen.has(LADDER[L - 1])); seen.add(LADDER[L - 1]);
+    const all = solveAll(p.n, p.beds, 2);
+    assert.equal(all.length, 1, `level ${L} has more than one answer`);
+    assert.deepEqual(all[0], Array.from(p.solution));
+    assert.equal(logicSolve(p).solved, true, `level ${L} can't be finished by the hints`);
+  }
+});

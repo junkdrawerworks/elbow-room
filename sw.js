@@ -11,7 +11,7 @@ const CACHE = 'elbow-room-v1'; // bump the number when the file list changes
 const FILES = 'cf3743c8'; // test/e2e.mjs checks this
 const SHELL = [
   './', 'index.html', 'icon.svg', 'manifest.webmanifest', 'icon-192.png',
-  'css/app.css', 'js/app.js', 'js/engine.js', 'js/edge-guard.js',
+  'css/app.css', 'js/app.js', 'js/engine.js', 'js/ladder.js', 'js/edge-guard.js',
   'fonts/figtree.woff2', 'fonts/fraunces.woff2',
 ];
 
